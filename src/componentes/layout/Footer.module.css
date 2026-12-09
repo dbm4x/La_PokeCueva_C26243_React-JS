@@ -1,65 +1,81 @@
 .footer {
-  background-color: #8de2d6;
-  padding: 24px 16px;
-  margin-top: 30px;
+  margin-top: 4rem;
+  padding: 3rem 1rem 2rem;
+  background: linear-gradient(135deg, #0b1d36 0%, #16325a 100%);
+  color: #e8f1fa;
   text-align: center;
-  color: #111;
 }
 
 .empresa {
-  max-width: 600px;
-  margin: 0 auto 20px;
+  margin-bottom: 2.5rem;
+}
+
+.logoFooter {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #ffcb05;
+  margin-bottom: 0.85rem;
+  background: #111;
 }
 
 .empresa h2 {
-  margin-bottom: 8px;
+  color: #ffcb05;
+  margin-bottom: 0.5rem;
 }
 
 .empresa p {
-  margin: 6px 0;
-  font-size: 0.95rem;
+  color: #d7e6f5;
+  margin-bottom: 0;
 }
 
 .equipo {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin: 16px 0 20px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.equipoTitulo {
+  font-size: 1.15rem;
+  margin: 0 0 1.75rem;
+  color: #fff;
+  font-weight: 700;
 }
 
 .tarjeta {
-  background-color: white;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 12px;
-  width: 220px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 203, 5, 0.25);
+  border-radius: 12px;
+  padding: 1.25rem 1rem;
 }
 
 .avatar {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.85rem;
   border-radius: 50%;
-  background-color: #333;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 8px;
-  font-weight: bold;
-  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  background: #ffcb05;
+  color: #0b1d36;
+  font-weight: 800;
 }
 
 .tarjeta h4 {
-  margin: 0 0 4px;
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
 }
 
 .tarjeta p {
   margin: 0;
-  font-size: 0.85rem;
+  color: #c9d9ea;
+  font-size: 0.9rem;
 }
 
 .copy {
-  margin-top: 10px;
-  font-size: 0.85rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0;
+  color: #9fb4cb;
+  font-size: 0.9rem;
 }
