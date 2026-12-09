@@ -1,16 +1,23 @@
-import { useContext } from 'react';
-import { Link } from 'react-router-dom';
-import { CartContext } from '../CartContext/CartContext';
-import styles from './CartWidget.module.css';
+import { NavLink } from 'react-router-dom';
+import { Nav, Badge } from 'react-bootstrap';
+import { FaShoppingCart } from 'react-icons/fa';
+import { useCart } from '../../context/CartContext';
 
-function CartWidget() {
-  const { cantidadTotal } = useContext(CartContext);
+export function CartWidget() {
+  const { cantidadTotal } = useCart();
 
   return (
-    <Link to="/carrito" className={styles.widget}>
-      Carrito <span className={styles.contador}>{cantidadTotal}</span>
-    </Link>
+    <Nav.Item as="li">
+      <Nav.Link as={NavLink} to="/carrito">
+        <FaShoppingCart className="me-1" aria-hidden="true" />
+        Carrito
+        {cantidadTotal > 0 && (
+          <Badge bg="warning" text="dark" pill className="ms-1">
+            <span className="visually-hidden">Productos en carrito: </span>
+            {cantidadTotal}
+          </Badge>
+        )}
+      </Nav.Link>
+    </Nav.Item>
   );
 }
-
-export default CartWidget;

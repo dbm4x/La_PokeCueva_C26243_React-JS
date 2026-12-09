@@ -1,43 +1,43 @@
-import { useContext, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { CartContext } from '../CartContext/CartContext';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Container, Button, Spinner, Alert, Card } from 'react-bootstrap';
+import { Helmet } from 'react-helmet-async';
+import { FaCartPlus, FaMinus, FaPlus, FaArrowLeft } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import { doc, getDoc } from 'firebase/firestore';
+import { db, PRODUCTOS_COLLECTION } from '../../firebase/config';
+import { useCart } from '../../context/CartContext';
 
 function ProductoDetalle() {
   const { id } = useParams();
-  const { addToCart } = useContext(CartContext);
+  const { addToCart, getCantidadActual } = useCart();
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [cantidad, setCantidad] = useState(1);
 
   useEffect(() => {
-    setCargando(true);
-    setError(null);
-
-    fetch('/data/productos.json')
-      .then((respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error('No se pudo cargar la información del producto');
-        }
-        return respuesta.json();
-      })
-      .then((datos) => {
-        const productoEncontrado = datos.find((p) => p.id === parseInt(id));
-        if (!productoEncontrado) {
+    const obtenerProducto = async () => {
+      setCargando(true);
+      setError(null);
+      try {
+        const docRef = doc(db, PRODUCTOS_COLLECTION, id);
+        const resp = await getDoc(docRef);
+        if (resp.exists()) {
+          setProducto({ ...resp.data(), id: resp.id });
+          setCantidad(1);
+        } else {
           setError('Producto no encontrado.');
           setProducto(null);
-        } else {
-          setProducto(productoEncontrado);
-          setCantidad(1);
         }
-      })
-      .catch((err) => {
-        setError(err.message);
-        console.error('Error al cargar el producto:', err);
-      })
-      .finally(() => {
+      } catch {
+        setError('No se pudo cargar la información del producto');
+      } finally {
         setCargando(false);
-      });
+      }
+    };
+
+    if (id) obtenerProducto();
   }, [id]);
 
   const incrementar = () => {
@@ -47,59 +47,111 @@ function ProductoDetalle() {
   };
 
   const decrementar = () => {
-    if (cantidad > 1) {
-      setCantidad(cantidad - 1);
-    }
+    if (cantidad > 1) setCantidad(cantidad - 1);
   };
 
   const agregarAlCarrito = () => {
     addToCart(producto, cantidad);
-    alert(`Agregaste ${cantidad} unidades de ${producto.nombre} al carrito.`);
+    toast.success(`Agregaste ${cantidad} de ${producto.nombre} al carrito`);
   };
 
   if (cargando) {
     return (
-      <h2 style={{ textAlign: 'center', padding: '2rem' }}>
-        Cargando detalle del producto...
-      </h2>
+      <Container className="text-center py-5">
+        <Spinner animation="border" role="status">
+          <span className="visually-hidden">Cargando detalle...</span>
+        </Spinner>
+        <p className="mt-3">Cargando detalle del producto...</p>
+      </Container>
     );
   }
 
   if (error || !producto) {
     return (
-      <h2 style={{ textAlign: 'center', padding: '2rem' }}>
-        {error || 'Producto no encontrado.'}
-      </h2>
+      <Container className="py-4">
+        <Alert variant="warning" role="alert">
+          {error || 'Producto no encontrado.'}
+        </Alert>
+        <Button as={Link} to="/productos" variant="outline-primary">
+          Volver al catálogo
+        </Button>
+      </Container>
     );
   }
 
+  const cantidadEnCarrito = getCantidadActual(producto.id);
+
   return (
-    <div style={{ maxWidth: '700px', margin: '2rem auto', padding: '1rem', textAlign: 'center' }}>
-      <h2>Detalle del producto: {producto.nombre}</h2>
-      <img
-        src={producto.imagen}
-        alt={producto.nombre}
-        style={{ maxWidth: '300px' }}
-      />
-      <h3>${producto.precio}</h3>
-      <p>{producto.descripcion}</p>
-      <p>Stock disponible: {producto.stock}</p>
+    <Container className="py-4 py-md-5" style={{ maxWidth: 720 }}>
+      <Helmet>
+        <title>{`${producto.nombre} | La PokéCueva`}</title>
+        <meta name="description" content={producto.descripcion} />
+      </Helmet>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          margin: '10px 0',
-        }}
-      >
-        <button onClick={decrementar}>-</button>
-        <p style={{ margin: '0 10px' }}>{cantidad}</p>
-        <button onClick={incrementar}>+</button>
-      </div>
+      <Card className="border-0 shadow-sm">
+        <Card.Body className="p-4 p-md-5">
+          <div className="d-flex justify-content-start mb-4">
+            <Button
+              as={Link}
+              to="/productos"
+              variant="outline-secondary"
+              size="sm"
+            >
+              <FaArrowLeft className="me-2" aria-hidden="true" />
+              Volver al catálogo
+            </Button>
+          </div>
 
-      <button onClick={agregarAlCarrito}>Agregar al carrito</button>
-    </div>
+          <div className="text-center">
+            <h1 className="h2 mb-3">{producto.nombre}</h1>
+            <img
+              src={producto.imagen}
+              alt={producto.nombre}
+              style={{ maxWidth: 280, width: '100%', objectFit: 'contain' }}
+            />
+            <h2 className="h3 mt-3">${producto.precio}</h2>
+            <p>{producto.descripcion}</p>
+            <p className="text-muted">Stock disponible: {producto.stock}</p>
+            {cantidadEnCarrito > 0 && (
+              <p className="small" aria-live="polite">
+                Ya tenés {cantidadEnCarrito} en el carrito
+              </p>
+            )}
+
+            <div
+              className="d-flex align-items-center justify-content-center gap-3 my-3"
+              role="group"
+              aria-label="Selector de cantidad"
+            >
+              <Button
+                variant="outline-secondary"
+                onClick={decrementar}
+                aria-label="Disminuir cantidad"
+                disabled={cantidad <= 1}
+              >
+                <FaMinus aria-hidden="true" />
+              </Button>
+              <span className="fw-bold fs-5" aria-live="polite">
+                {cantidad}
+              </span>
+              <Button
+                variant="outline-secondary"
+                onClick={incrementar}
+                aria-label="Aumentar cantidad"
+                disabled={cantidad >= producto.stock}
+              >
+                <FaPlus aria-hidden="true" />
+              </Button>
+            </div>
+
+            <Button onClick={agregarAlCarrito} disabled={producto.stock < 1}>
+              <FaCartPlus className="me-2" aria-hidden="true" />
+              Agregar al carrito
+            </Button>
+          </div>
+        </Card.Body>
+      </Card>
+    </Container>
   );
 }
 
